@@ -2248,6 +2248,7 @@ impl App {
         let win_only = !self.run.trial && self.game && g.win_key;
         keys::WIN_ONLY.store(win_only, Relaxed);
         keys::WIN.store(on && g.win_key, Relaxed);
+        keys::FULLSCREEN.store(!self.run.trial && !self.covered.is_empty(), Relaxed);
         keys::THEIR_START.store(self.st.cfg.search.windows_start, Relaxed);
         let alt_tab = !self.run.trial && g.alt_tab;
         keys::ALT_TAB.store(alt_tab, Relaxed);
@@ -2530,6 +2531,9 @@ impl App {
             }
         }
         let moved = std::mem::replace(&mut self.covered, covered) != self.covered;
+        if moved {
+            keys::FULLSCREEN.store(!self.run.trial && !self.covered.is_empty(), Relaxed);
+        }
         if self.game || changed || moved {
             self.leave_to_game();
         }
